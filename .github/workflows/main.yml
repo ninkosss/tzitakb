@@ -1,0 +1,41 @@
+name: CI pipeline
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build
+        run: |
+          echo "Building the project..."
+          echo "Build finished at $(date)" > build-info.txt
+          echo "Build complete!"
+      - name: Save artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-info
+          path: build-info.txt
+
+  test-job:
+    needs: build-job
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: build-info
+      - name: Test
+        run: |
+          echo "Running tests..."
+          cat build-info.txt
+          echo "Tests passed!"
+
+  deploy-job:
+    needs: test-job
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy
+        run: echo "Deploying the project (simulation)..."
